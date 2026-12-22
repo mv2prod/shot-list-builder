@@ -4,16 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Shot List Builder — MV2 Productions</title>
-<meta name="description" content="Type your shots in plain language. Get a clean, tap-through, fully editable shot list with lenses, angles and support. Free, offline, no sign-up.">
+<meta name="description" content="Type your shots in plain language. Get a clean, tap-through, fully editable shot list with lenses, angles, support and real reference frames. Free, offline, no sign-up.">
 <style>
-  :root{
-    --paper:#fbfaf8; --ink:#141210; --muted:#837b72; --rule:#e7e3dc;
-    --accent:#B00D23; --accent2:#8c0a1b; --chip:#fbe7ea; --frame:#f0ece5;
-  }
+  :root{--paper:#fbfaf8;--ink:#141210;--muted:#837b72;--rule:#e7e3dc;--accent:#B00D23;--accent2:#8c0a1b;--chip:#fbe7ea;--frame:#f0ece5;}
   *{margin:0;padding:0;box-sizing:border-box}
   html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-  body{background:var(--paper);color:var(--ink);font-family:"Helvetica Neue",Arial,system-ui,sans-serif;
-    -webkit-font-smoothing:antialiased;line-height:1.4;padding:0 24px 120px}
+  body{background:var(--paper);color:var(--ink);font-family:"Helvetica Neue",Arial,system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.4;padding:0 24px 120px;overflow-x:hidden}
   .wrap{max-width:720px;margin:0 auto}
   .serif{font-family:Georgia,"Times New Roman",serif;font-style:italic}
   .ey{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:700}
@@ -21,7 +17,7 @@
   [contenteditable]{outline:none;border-radius:3px}
   [contenteditable]:hover{box-shadow:0 0 0 1px var(--rule)}
   [contenteditable]:focus{box-shadow:0 0 0 1.5px var(--accent);background:#fff}
-  [contenteditable][data-ph]:empty:before{content:attr(data-ph);color:var(--muted);opacity:.55;font-weight:500}
+  [contenteditable][data-ph]:empty:before{content:attr(data-ph);color:var(--muted);opacity:.5;font-weight:500}
 
   header.in{padding:48px 0 8px}
   .brand{display:flex;align-items:center;gap:10px;margin-bottom:26px}
@@ -45,42 +41,45 @@
   .linkbtn{background:none;color:var(--accent);font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
 
   #list{display:none}
-  .editnote{font-size:12.5px;color:var(--muted);margin:18px 0 -10px;text-align:center}
+  .editnote{font-size:12.5px;color:var(--muted);margin:18px 0 -8px;text-align:center}
   .editnote b{color:var(--ink)}
   .sl-head{display:flex;justify-content:space-between;align-items:flex-end;padding:34px 0 16px;border-bottom:2px solid var(--ink);gap:16px}
   .sl-head .wordmark{font-size:32px;line-height:1}
-  .sl-head .rt{text-align:right}
+  .sl-head .rt{text-align:right;min-width:0}
   .sl-head .date{font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-top:5px}
-  h2.title{font-weight:800;font-size:clamp(38px,10vw,60px);line-height:.95;letter-spacing:-.04em;text-transform:uppercase;margin:24px 0 6px}
+  h2.title{font-weight:800;font-size:clamp(34px,10vw,60px);line-height:.95;letter-spacing:-.04em;text-transform:uppercase;margin:24px 0 6px;overflow-wrap:anywhere}
   .sub{font-size:15px;color:var(--muted)} .sub b{color:var(--ink);font-weight:700}
 
   #run{margin-top:38px;border-top:2px solid var(--ink);padding-top:14px}
-  .run-row{display:grid;grid-template-columns:120px 1fr auto;align-items:baseline;gap:14px;padding:12px 0;border-bottom:1px solid var(--rule)}
-  .run-row .tm{font-size:18px;color:var(--accent2)}
-  .run-row .nm{font-weight:700;font-size:16px}
-  .run-row .ids{font-size:13px;color:var(--muted)} .run-row .ids .ar{color:var(--accent);font-weight:700}
+  .run-row{display:grid;grid-template-columns:minmax(64px,auto) minmax(0,1fr) minmax(0,auto);align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule)}
+  .run-row>*{min-width:0}
+  .run-row .tm{font-size:17px;color:var(--accent2);overflow-wrap:anywhere}
+  .run-row .nm{font-weight:700;font-size:16px;overflow-wrap:anywhere}
+  .run-row .ids{font-size:13px;color:var(--muted);overflow-wrap:anywhere;text-align:right} .run-row .ids .ar{color:var(--accent);font-weight:700}
 
   .block{margin-top:50px}
   .bl-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--ink);padding-bottom:12px;gap:16px}
+  .bl-head .lft{min-width:0}
   .bl-head .tm{font-size:19px;color:var(--accent2)}
-  .bl-head .nm{font-weight:800;font-size:34px;line-height:.98;text-transform:uppercase;letter-spacing:-.03em;margin-top:2px}
-  .bl-head .rt{text-align:right;font-size:12px;line-height:1.6;flex:0 0 auto}
-  .bl-head .cnt{font-weight:700} .bl-head .ln{color:var(--muted)}
+  .bl-head .nm{font-weight:800;font-size:32px;line-height:.98;text-transform:uppercase;letter-spacing:-.03em;margin-top:2px;overflow-wrap:anywhere}
+  .bl-head .rt{text-align:right;font-size:12px;line-height:1.6;flex:0 0 auto;min-width:96px}
+  .bl-head .cnt{font-weight:700} .bl-head .ln{color:var(--muted);overflow-wrap:anywhere}
   .bl-head .up{color:var(--accent);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:11px}
   .flathead{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--rule);margin-top:30px;padding-top:10px}
 
   .shot{padding:26px 0 30px;border-bottom:1px solid var(--rule);position:relative}
   .block .shot:last-child{border-bottom:none}
   .shot-top{display:flex;justify-content:space-between;gap:18px}
+  .shot-top .lft{flex:1;min-width:0}
   .stime{font-size:16px;color:var(--accent2);margin-bottom:4px;display:inline-block}
   .shot .num{font-weight:800;font-size:36px;line-height:1;letter-spacing:-.02em;display:inline-block}
-  .shot .ttl{font-weight:700;font-size:21px;line-height:1.25;margin-top:8px;max-width:470px}
-  .shot .ttl .ie{color:var(--ink);font-weight:800;margin-right:4px}
+  .shot .ttl{font-weight:700;font-size:21px;line-height:1.25;margin-top:8px;max-width:470px;overflow-wrap:anywhere}
+  .shot .ttl .ie{color:var(--ink);font-weight:800;margin-right:5px}
   .chip{display:inline-block;margin-top:12px;background:var(--chip);color:var(--accent2);font-weight:700;font-size:13px;padding:7px 14px;border-radius:30px}
-  .chip[data-ph]:empty{background:none;border:1px dashed var(--rule);color:var(--muted)}
+  .chip[data-ph]:empty{background:none;border:1px dashed var(--rule)}
   .lens{text-align:right;flex:0 0 auto}
-  .lens .kit{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
-  .lens .mm{font-weight:800;font-size:56px;line-height:.9;color:var(--accent);letter-spacing:-.03em}
+  .lens .kit{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;padding-right:30px}
+  .lens .mm{font-weight:800;font-size:54px;line-height:.9;color:var(--accent);letter-spacing:-.03em;white-space:nowrap}
   .lens .mm.tbc{color:var(--muted)}
   .lens .mm small{font-size:22px;font-weight:800}
   .frame{margin-top:20px;width:100%;aspect-ratio:16/9;background:var(--frame);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;position:relative;overflow:hidden;background-size:cover;background-position:center;cursor:pointer}
@@ -94,8 +93,8 @@
   .frame input{display:none}
   .facts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:20px}
   .facts .lab{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:5px}
-  .facts .val{font-size:17px;font-weight:500;line-height:1.5;min-height:24px}
-  .del{position:absolute;top:22px;right:0;width:28px;height:28px;border-radius:50%;border:1px solid var(--rule);background:none;color:var(--muted);font-size:14px;line-height:1;opacity:.5}
+  .facts .val{font-size:17px;font-weight:500;line-height:1.5;min-height:24px;overflow-wrap:anywhere}
+  .del{position:absolute;top:2px;right:0;width:28px;height:28px;border-radius:50%;border:1px solid var(--rule);background:var(--paper);color:var(--muted);font-size:13px;line-height:1;opacity:.6;z-index:3}
   .del:hover{opacity:1;border-color:var(--accent);color:var(--accent)}
   .addshot{margin-top:18px;background:none;border:1px dashed var(--rule);color:var(--muted);border-radius:30px;padding:9px 18px;font-size:13px;font-weight:600}
   .addshot:hover{border-color:var(--ink);color:var(--ink)}
@@ -104,30 +103,28 @@
   .toolbar .sp{flex:1}
   footer{margin-top:46px;padding-top:20px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--muted)}
   footer a{color:var(--accent);font-weight:700}
-  @media(max-width:480px){ .facts{grid-template-columns:1fr} .run-row{grid-template-columns:96px 1fr auto} }
-  @media print{ .brand,textarea,.hint,.fieldrow,.row,.toolbar,.frame .add,.linkbtn,.del,.addshot,.editnote{display:none!important} body{padding:0} .frame{border:1px solid #ccc} [contenteditable]:hover{box-shadow:none} }
+  @media(max-width:480px){ .facts{grid-template-columns:1fr} .lens .mm{font-size:46px} }
+  @media print{ .brand,textarea,.hint,.fieldrow,.row,.toolbar,.frame .add,.linkbtn,.del,.addshot,.editnote{display:none!important} body{padding:0} .frame.empty{display:none} [contenteditable]:hover{box-shadow:none} }
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <!-- INPUT VIEW -->
   <header class="in" id="panel">
     <div class="brand"><span class="wm">MV2</span><span class="t">Shot List Builder</span></div>
     <h1 class="big">Plan the day's<br>shots in minutes.</h1>
-    <p class="lede">Type your shots the way you'd jot them down. It reads the lens, angle, support and time, then builds a clean, tap-through shot list that you can edit line by line. Free, works offline, nothing saved to a server.</p>
+    <p class="lede">Type your shots the way you'd jot them down. It reads the lens, angle, support and time, then builds a clean, tap-through shot list you can edit line by line and drop real reference frames into. Free, works offline, nothing saved to a server.</p>
     <div class="fieldrow"><input class="proj" id="proj" placeholder="Project name (e.g. Canteen, Brand Film)" spellcheck="false"></div>
-    <textarea id="input" spellcheck="false" placeholder="One shot per line. Start a block with # Name.
+    <textarea id="input" spellcheck="false" placeholder="One shot per line. Start a block with # Name, or a line like Day 1.
 
-# Day 1
-1.1 EXT wide angle, 24mm, tripod, 9am to 10am
+# Day 1 / 9am to 11am
+1.1 EXT wide establishing, 24mm, tripod
 1.2 INT extreme close up, 100mm, hi-hat | note: focus on the steam
 Chef plating the dish, 35mm, handheld, low angle"></textarea>
-    <div class="hint"><b>It auto-reads</b> the lens (24mm, 24 mm, 24 millimeter), support (handheld, tripod, hi-hat, gimbal...), size/angle (wide, CU, low angle...), INT/EXT, and the time. Add <b>| note: ...</b> for a chip. Anything it gets wrong, <b>you can fix by tapping it</b> in the built list.</div>
+    <div class="hint"><b>It auto-reads</b> the lens (24mm, 24 mm, 24-70mm), support (handheld, tripod, hi-hat, gimbal...), size/angle (wide, CU, low angle...), INT/EXT, the shot number (Shot 1.1, Scene 4, or 1.1) and the time. Add <b>| note: ...</b> for a chip. Anything it gets wrong, <b>tap to fix it</b> in the built list.</div>
     <div class="row"><button class="btn" id="build">Build my shot list</button><button class="linkbtn" id="example">Load an example</button></div>
   </header>
 
-  <!-- SHOT LIST VIEW -->
   <div id="list">
     <div class="editnote">Everything below is <b>editable</b> — tap any text to change it, ✕ to delete a shot.</div>
     <div class="sl-head" id="run-top">
@@ -151,70 +148,106 @@ Chef plating the dish, 35mm, handheld, low angle"></textarea>
 <script>
 (function(){
   "use strict";
-  var LS="mv2shotlist.v2"; var data=null;
+  var LS="mv2shotlist.v3"; var data=null;
   var SUPPORT=["handheld","tripod","sticks","hi-hat","hihat","high hat","gimbal","slider","dolly","crane","jib","drone","steadicam","monopod","shoulder mount","shoulder","overhead rig","overhead"];
   var SIZE=[["extreme close up","Extreme close up"],["ecu","Extreme close up"],["close up","Close up"],["close-up","Close up"],["cu","Close up"],["wide angle","Wide angle"],["establishing","Establishing"],["wide","Wide"],["ws","Wide"],["medium","Medium"],["ms","Medium"],["close","Close"],["two shot","Two shot"],["ots","Over the shoulder"],["over the shoulder","Over the shoulder"],["insert","Insert"],["macro","Macro"]];
   var ANGLE=[["low angle","Low angle"],["high angle","High angle"],["eye level","Eye level"],["overhead","Overhead"],["dutch","Dutch"],["top down","Top down"],["birds eye","Birds eye"],["worms eye","Worms eye"]];
-  var CAMERA=/\b(URSA(?:\s?Mini(?:\s?Pro)?)?(?:\s?12K)?|Komodo|Pyxis(?:\s?6K)?|FX3|FX6|FX9|FX30|A7[SIV]+|R5C?|R6|C70|C300|C500|Alexa(?:\s?Mini)?|RED|BMPCC|GH[56]|S1H?|Z[689]|Venice)\b/i;
+  // Camera bodies. "RED" only when followed by a model, so "Red dress" is never a camera.
+  var CAMERA=/\b(URSA(?:\s?Mini(?:\s?Pro)?)?(?:\s?12K)?|Komodo(?:-X)?|Pyxis(?:\s?6K)?|FX3|FX6|FX9|FX30|A7[SIV]+|R5C?|R6|C70|C300|C500|Alexa(?:\s?Mini)?|RED\s+(?:Komodo|Raptor|V-?Raptor|Helium|Monstro|Gemini|Epic|Weapon)|BMPCC|GH[56]|S1H?|Z[689]|Venice)\b/i;
+  var TIME_RANGE=/\b(\d{1,2}(?::\d{2})?\s*(?:am|pm)\s*(?:to|till|until|[-–—])\s*\d{1,2}(?::\d{2})?\s*(?:am|pm)?|\d{1,2}:\d{2}\s*(?:to|till|until|[-–—])\s*\d{1,2}:\d{2})\b/i;
+  var TIME_ONE=/\b(\d{1,2}:\d{2}\s*(?:am|pm)?|\d{1,2}\s*(?:am|pm))\b/i;
 
   function save(){ try{localStorage.setItem(LS,JSON.stringify(data));}catch(e){} }
   function load(){ try{return JSON.parse(localStorage.getItem(LS));}catch(e){return null;} }
   function esc(s){var d=document.createElement("div");d.textContent=(s==null?"":s);return d.innerHTML;}
   function cap(s){s=(s||"").trim();return s?s.charAt(0).toUpperCase()+s.slice(1):"";}
   function today(){return new Date().toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"}).toUpperCase();}
-  function normTime(t){return t.replace(/\s*(?:to|till|until)\s*/i,"-").replace(/\s*[-–—]\s*/g,"–").replace(/\s+/g,"").replace(/am/ig,"am").replace(/pm/ig,"pm");}
+  function normTime(t){return t.trim().replace(/\s*(?:to|till|until)\s*/i,"-").replace(/\s*[-–—]\s*/g,"–").replace(/\s+/g,"");}
+  function lensList(b){var out=[];b.shots.forEach(function(s){if(s.lens&&out.indexOf(s.lens)<0)out.push(s.lens);});out.sort(function(a,c){return (parseInt(a,10)||0)-(parseInt(c,10)||0);});return out;}
+  function findShot(sid){for(var i=0;i<data.blocks.length;i++){var sh=data.blocks[i].shots;for(var j=0;j<sh.length;j++)if(sh[j].sid===sid)return sh[j];}return null;}
 
-  // on-device frame image store
+  // ---- frame store (IndexedDB), keyed by stable sid ----
   function idb(){return new Promise(function(res,rej){var r=indexedDB.open("mv2shotframes",1);r.onupgradeneeded=function(){r.result.createObjectStore("f");};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
   function idbSet(k,v){return idb().then(function(db){return new Promise(function(res,rej){var tx=db.transaction("f","readwrite");tx.objectStore("f").put(v,k);tx.oncomplete=function(){res();};tx.onerror=function(){rej(tx.error);};});}).catch(function(){});}
   function idbGet(k){return idb().then(function(db){return new Promise(function(res){var rq=db.transaction("f","readonly").objectStore("f").get(k);rq.onsuccess=function(){res(rq.result);};rq.onerror=function(){res(null);};});}).catch(function(){return null;});}
+  function idbDel(k){return idb().then(function(db){return new Promise(function(res){var tx=db.transaction("f","readwrite");tx.objectStore("f").delete(k);tx.oncomplete=function(){res();};tx.onerror=function(){res();};});}).catch(function(){});}
   function idbClear(){return idb().then(function(db){return new Promise(function(res){var tx=db.transaction("f","readwrite");tx.objectStore("f").clear();tx.oncomplete=function(){res();};});}).catch(function(){});}
   function applyFrame(fr,url){fr.style.backgroundImage="url("+url+")";fr.classList.remove("empty");fr.classList.add("filled");}
   function handleFile(file,key,fr){var img=new Image();img.onload=function(){var tw=1280,th=720,c=document.createElement("canvas");c.width=tw;c.height=th;var x=c.getContext("2d");var ar=img.width/img.height,tar=tw/th,sw,sh,sx,sy;if(ar>tar){sh=img.height;sw=sh*tar;sx=(img.width-sw)/2;sy=0;}else{sw=img.width;sh=sw/tar;sx=0;sy=(img.height-sh)/2;}x.drawImage(img,sx,sy,sw,sh,0,0,tw,th);var url=c.toDataURL("image/jpeg",0.82);applyFrame(fr,url);idbSet(key,url);URL.revokeObjectURL(img.src);};img.onerror=function(){URL.revokeObjectURL(img.src);};img.src=URL.createObjectURL(file);}
 
+  // ---- parsing ----
   function parseShot(line){
-    var s={label:"",ie:"",title:"",lens:null,support:[],angle:[],camera:"",time:"",chip:""};
+    var s={sid:"",label:"",ie:"",title:"",lens:"",support:[],angle:[],camera:"",time:"",chip:"",fromAngle:false};
     var work=" "+line+" ";
     var nt=work.match(/\bnote:\s*([^|]+)/i); if(nt){ s.chip=nt[1].trim(); work=work.replace(nt[0]," "); }
-    // TIME first, so a time's digits are never read as a shot number
-    var tr=work.match(/\b(\d{1,2}(?::\d{2})?\s*(?:am|pm)?\s*(?:to|till|until|[-–—])\s*\d{1,2}(?::\d{2})?\s*(?:am|pm)?)\b/i) || work.match(/\b(\d{1,2}:\d{2}\s*(?:am|pm)?|\d{1,2}\s*(?:am|pm))\b/i);
-    if(tr){ s.time=normTime(tr[1]); work=work.replace(tr[1]," "); }
-    var ln=work.match(/(\d{1,3})\s*(?:mm|millimet(?:er|re)s?)\b/i); if(ln){ s.lens=+ln[1]; work=work.replace(ln[0]," "); }
-    // label: "Shot 1.1" / "Scene 2" / "setup 3" keyword, else a leading dotted number
+    // LENS first (handles 24-70mm and 1000mm; also keeps a focal range from being read as a time)
+    var ln=work.match(/(\d{1,4}(?:\s*[-–]\s*\d{1,4})?)\s*(?:mm|millimet(?:er|re)s?)\b/i);
+    if(ln){ s.lens=ln[1].replace(/\s+/g,""); work=work.replace(ln[0]," "); }
+    // TIME (requires am/pm or a colon so a focal range is never a time)
+    var tr=work.match(TIME_RANGE)||work.match(TIME_ONE); if(tr){ s.time=normTime(tr[1]); work=work.replace(tr[1]," "); }
+    // LABEL: "Shot 1.1" / "Scene 4", else a leading dotted number, else any standalone dotted number
     var kw=work.match(/\b(shots?|scene|setup)\s*#?\s*(\d+(?:\.\d+)?[a-z]?)\b/i);
     if(kw){ s.label=/scene/i.test(kw[1])?("Scene "+kw[2]):kw[2]; work=work.replace(kw[0]," "); }
-    else { var ld=work.match(/^\s*(\d+\.\d+[a-z]?)\b/); if(ld){ s.label=ld[1]; work=work.replace(ld[0]," "); } }
-    var ie=work.match(/\b(ext(?:erior)?|int(?:erior)?)\b/i); if(ie){ s.ie=/^int/i.test(ie[1])?"INT":"EXT"; work=work.replace(ie[0]," "); }
+    else { var ld=work.match(/^\s*(\d+\.\d+[a-z]?)\b/)||work.match(/\b(\d+\.\d+)\b/); if(ld){ s.label=ld[1]; work=work.replace(ld[0]," "); } }
+    var ie=work.match(/\b(ext(?:erior)?|int(?:erior)?)\b\.?/i); if(ie){ s.ie=/^int/i.test(ie[1])?"INT":"EXT"; work=work.replace(ie[0]," "); }
     var cam=work.match(CAMERA); if(cam){ s.camera=cam[0]; work=work.replace(cam[0]," "); }
     SUPPORT.forEach(function(sp){var re=new RegExp("\\b"+sp.replace(/[-\s]/g,"[-\\s]?")+"\\b","i");if(re.test(work)){s.support.push(cap(sp.replace(/[-\s]+/g," ")));work=work.replace(re," ");}});
     SIZE.concat(ANGLE).forEach(function(a){var re=new RegExp("\\b"+a[0].replace(/[-\s]/g,"[-\\s]?")+"\\b","i");if(re.test(work)){if(!s.angle.some(function(x){return x.toLowerCase()===a[1].toLowerCase();}))s.angle.push(a[1]);work=work.replace(re," ");}});
-    var prose=work.replace(/[|:]/g," ").replace(/\s*,\s*/g," ").replace(/\s{2,}/g," ").replace(/^[-–—\s]+|[-–—\s]+$/g,"").trim();
+    var prose=work.replace(/[|:.]/g," ").replace(/\s*,\s*/g," ").replace(/\s{2,}/g," ").replace(/^[-–—\s]+|[-–—\s]+$/g,"").trim();
+    prose=prose.replace(/^of\s+(the\s+)?/i,"");
     s.title = prose || s.angle.join(", ") || "(shot)";
     s.fromAngle = !prose && !!s.angle.length;
     return s;
   }
 
   function parse(proj,text){
-    var blocks=[], cur=null, hasHeaders=false;
+    var blocks=[], cur=null, hasHeaders=false, seq=0;
     text.split(/\n/).forEach(function(raw){
       var line=raw.trim(); if(!line) return;
       var h=line.match(/^#\s*(.+)$/);
-      var isHdr = !!h || (!/\|/.test(line) && !/\d{1,3}\s*mm\b/i.test(line) && !/\bnote:/i.test(line) && (/^\s*(day|block|act|part|location)\b/i.test(line) || /:\s*$/.test(line)));
+      var isHdr = !!h || (!/\|/.test(line) && !/\d{1,4}\s*mm\b/i.test(line) && !/\bnote:/i.test(line) && (/^\s*(day|block|act|part|location)\b/i.test(line) || /:\s*$/.test(line)));
       if(isHdr){ hasHeaders=true; var nm=h?h[1]:line.replace(/:\s*$/,""), time="";
-        var tr=nm.match(/(\d{1,2}(?::\d{2})?\s*(?:to|[-–—])\s*\d{1,2}(?::\d{2})?\s*(?:am|pm)?)/i);
-        if(tr){ time=normTime(tr[1]); nm=nm.replace(tr[1],""); }
+        var tr=nm.match(TIME_RANGE)||nm.match(TIME_ONE); if(tr){ time=normTime(tr[1]); nm=nm.replace(tr[1],""); }
         nm=nm.replace(/[\/|,:]\s*$/,"").replace(/^\s*[\/|,:]/,"").trim();
         cur={name:nm||"Block",time:time,shots:[]}; blocks.push(cur); return;
       }
       if(!cur){ cur={name:"",time:"",shots:[]}; blocks.push(cur); }
       cur.shots.push(parseShot(line));
     });
-    blocks.forEach(function(b,i){ b.shots.forEach(function(s,j){ if(!s.label) s.label=(i+1)+"."+(j+1); }); });
-    return {project:{title:proj||"Untitled shoot",event:"SHOT LIST",date:today()},blocks:blocks,flat:!hasHeaders};
+    blocks.forEach(function(b,i){ b.shots.forEach(function(s,j){ s.sid="s"+(++seq); if(!s.label) s.label=(i+1)+"."+(j+1); }); });
+    return {project:{title:proj||"Untitled shoot",event:"SHOT LIST",date:today()},blocks:blocks,flat:!hasHeaders,seq:seq};
   }
 
-  function ce(field,txt,ph,cls,extra){
-    return '<span class="'+(cls||"")+'" contenteditable data-f="'+field+'"'+(ph?' data-ph="'+ph+'"':'')+(extra||'')+'>'+esc(txt||"")+'</span>';
+  // ---- rendering ----
+  function ceAttr(sid,f){ return ' contenteditable data-sid="'+sid+'" data-f="'+f+'"'; }
+
+  function renderRun(){
+    var run=document.getElementById("run"); run.innerHTML='<div class="ey">Run of day · tap to jump</div>';
+    if(data.flat){
+      (data.blocks[0]?data.blocks[0].shots:[]).forEach(function(s){
+        var a=document.createElement("a"); a.className="run-row"; a.href="#sh-"+s.sid;
+        a.innerHTML='<span class="tm serif">'+esc(s.time||"")+'</span><span class="nm">'+esc((s.ie?s.ie+". ":"")+s.title)+'</span><span class="ids">'+esc(s.label)+' <span class="ar">→</span></span>';
+        run.appendChild(a);
+      });
+    } else {
+      data.blocks.forEach(function(b,i){
+        var ids=b.shots.map(function(s){return s.label;}).join("  ");
+        var a=document.createElement("a"); a.className="run-row"; a.href="#blk-"+i;
+        a.innerHTML='<span class="tm serif">'+esc(b.time||"")+'</span><span class="nm">'+esc(b.name)+'</span><span class="ids">'+esc(ids)+' <span class="ar">→</span></span>';
+        run.appendChild(a);
+      });
+    }
+  }
+
+  function updateSummaries(){
+    var total=0; data.blocks.forEach(function(b){total+=b.shots.length;});
+    document.getElementById("slSub").innerHTML="<b>"+total+" shot"+(total===1?"":"s")+"</b> · in shooting order";
+    renderRun();
+    data.blocks.forEach(function(b,bi){
+      var sec=document.getElementById("blk-"+bi); if(!sec) return;
+      var cnt=sec.querySelector(".cnt"); if(cnt) cnt.textContent=b.shots.length+" shot"+(b.shots.length===1?"":"s");
+      var ln=sec.querySelector(".ln"); if(ln){ var L=lensList(b); ln.textContent=L.length?("Lenses "+L.join(" · ")):"Lenses TBC"; }
+    });
   }
 
   function render(){
@@ -222,75 +255,51 @@ Chef plating the dish, 35mm, handheld, low angle"></textarea>
     document.querySelector('[data-f="title"][data-proj]').textContent=(p.title||"Untitled").toUpperCase();
     document.querySelector('[data-f="date"][data-proj]').textContent=p.date||"";
     document.querySelector('[data-f="event"][data-proj]').textContent=p.event||"SHOT LIST";
+    renderRun();
     var total=0; data.blocks.forEach(function(b){total+=b.shots.length;});
     document.getElementById("slSub").innerHTML="<b>"+total+" shot"+(total===1?"":"s")+"</b> · in shooting order";
-
-    // run of day
-    var run=document.getElementById("run"); run.innerHTML='<div class="ey">Run of day · tap to jump</div>';
-    if(data.flat){
-      data.blocks[0] && data.blocks[0].shots.forEach(function(s){
-        var a=document.createElement("a"); a.className="run-row"; a.href="#s"+cssid(s.label);
-        a.innerHTML='<span class="tm serif">'+esc(s.time||"")+'</span><span class="nm">'+esc((s.ie?s.ie+". ":"")+shortTitle(s))+'</span><span class="ids">'+esc(s.label)+' <span class="ar">→</span></span>';
-        run.appendChild(a);
-      });
-    } else {
-      data.blocks.forEach(function(b,i){
-        var ids=b.shots.map(function(s){return s.label;}).join("  ");
-        var a=document.createElement("a"); a.className="run-row"; a.href="#b"+i;
-        a.innerHTML='<span class="tm serif">'+esc(b.time||"")+'</span><span class="nm">'+esc(b.name)+'</span><span class="ids">'+esc(ids)+' <span class="ar">→</span></span>';
-        run.appendChild(a);
-      });
-    }
-
     var root=document.getElementById("blocks"); root.innerHTML="";
     data.blocks.forEach(function(b,bi){
-      var sec=document.createElement("section"); sec.className="block"; sec.id="b"+bi;
+      var sec=document.createElement("section"); sec.className="block"; sec.id="blk-"+bi;
       if(!data.flat){
-        var lenses=[]; b.shots.forEach(function(s){ if(s.lens&&lenses.indexOf(s.lens)<0)lenses.push(s.lens); }); lenses.sort(function(a,c){return a-c;});
-        sec.innerHTML='<div class="bl-head"><div><div class="tm serif" contenteditable data-b="'+bi+'" data-f="btime" data-ph="time">'+esc(b.time||"")+'</div>'+
+        var L=lensList(b);
+        sec.innerHTML='<div class="bl-head"><div class="lft"><div class="tm serif" contenteditable data-b="'+bi+'" data-f="btime" data-ph="time">'+esc(b.time||"")+'</div>'+
           '<div class="nm" contenteditable data-b="'+bi+'" data-f="bname">'+esc(b.name)+'</div></div><div class="rt">'+
           '<div class="cnt">'+b.shots.length+' shot'+(b.shots.length===1?"":"s")+'</div>'+
-          '<div class="ln">'+(lenses.length?("Lenses "+lenses.join(" · ")):"Lenses TBC")+'</div>'+
+          '<div class="ln">'+(L.length?("Lenses "+L.join(" · ")):"Lenses TBC")+'</div>'+
           '<a class="up" href="#run-top">Run of day ↑</a></div></div>';
-      } else {
-        sec.innerHTML='<div class="flathead"><span class="ey">Shots</span></div>';
-      }
-      b.shots.forEach(function(s,si){ sec.appendChild(shotEl(bi,si,s)); });
+      } else { sec.innerHTML='<div class="flathead"><span class="ey">Shots</span></div>'; }
+      b.shots.forEach(function(s){ sec.appendChild(shotEl(bi,s)); });
       var add=document.createElement("button"); add.className="addshot"; add.textContent="+ Add shot"; add.dataset.b=bi;
-      add.addEventListener("click",function(){ b.shots.push({label:(bi+1)+"."+(b.shots.length+1),ie:"",title:"",lens:null,support:[],angle:[],camera:"",time:"",chip:""}); save(); render(); });
       sec.appendChild(add);
       root.appendChild(sec);
     });
     wireFrames();
   }
 
-  function shortTitle(s){ return s.title; }
-  function cssid(l){ return String(l).replace(/[^\w.-]/g,"_"); }
-
-  function shotEl(bi,si,s){
-    var el=document.createElement("div"); el.className="shot"; el.id="s"+cssid(s.label);
-    var key=bi+"-"+si;
-    var mm = s.lens!=null ? '<span class="mm">'+ce("lens",s.lens,"","", ' data-b="'+bi+'" data-s="'+si+'"')+'<small>mm</small></span>'
-                          : '<span class="mm tbc">'+ce("lens","","TBC","",' data-b="'+bi+'" data-s="'+si+'"')+'<small>mm</small></span>';
+  function shotEl(bi,s){
+    var el=document.createElement("div"); el.className="shot"; el.id="sh-"+s.sid;
+    var mm = s.lens ? ('<span class="mm">'+'<span'+ceAttr(s.sid,"lens")+'>'+esc(s.lens)+'</span><small>mm</small></span>')
+                    : ('<span class="mm tbc"><span'+ceAttr(s.sid,"lens")+' data-ph="TBC"></span></span>');
     el.innerHTML=
-      '<button class="del" data-b="'+bi+'" data-s="'+si+'" title="Delete shot">✕</button>'+
-      '<div class="shot-top"><div style="flex:1;min-width:0">'+
-        (s.time?'<span class="stime serif" contenteditable data-b="'+bi+'" data-s="'+si+'" data-f="time">'+esc(s.time)+'</span><br>':'')+
-        '<span class="num" contenteditable data-b="'+bi+'" data-s="'+si+'" data-f="label">'+esc(s.label)+'</span>'+
-        '<div class="ttl">'+(s.ie?'<span class="ie" contenteditable data-b="'+bi+'" data-s="'+si+'" data-f="ie">'+esc(s.ie)+'.</span> ':'')+
-          '<span contenteditable data-b="'+bi+'" data-s="'+si+'" data-f="title" data-ph="shot title">'+esc(s.title==="(shot)"?"":s.title)+'</span></div>'+
-        '<span class="chip" contenteditable data-b="'+bi+'" data-s="'+si+'" data-f="chip" data-ph="+ note">'+esc(s.chip)+'</span>'+
+      '<button class="del" data-sid="'+s.sid+'" title="Delete shot">✕</button>'+
+      '<div class="shot-top"><div class="lft">'+
+        '<span class="stime serif"'+ceAttr(s.sid,"time")+' data-ph="add time">'+esc(s.time||"")+'</span><br>'+
+        '<span class="num"'+ceAttr(s.sid,"label")+'>'+esc(s.label)+'</span>'+
+        '<div class="ttl"><span class="ie"'+ceAttr(s.sid,"ie")+' data-ph="INT/EXT">'+(s.ie?esc(s.ie)+".":"")+'</span> '+
+          '<span'+ceAttr(s.sid,"title")+' data-ph="shot title">'+esc(s.title==="(shot)"?"":s.title)+'</span></div>'+
+        '<span class="chip"'+ceAttr(s.sid,"chip")+' data-ph="+ note">'+esc(s.chip)+'</span>'+
       '</div><div class="lens"><div class="kit">Lens</div>'+mm+'</div></div>'+
-      '<label class="frame empty" data-k="'+key+'"><span class="ph">'+esc(s.label)+'</span><span class="cue">Drop or tap to add a frame</span><span class="add">Change</span><input type="file" accept="image/*"></label>'+
+      '<label class="frame empty" data-k="'+s.sid+'"><span class="ph">'+esc(s.label)+'</span><span class="cue">Drop or tap to add a frame</span><span class="add">Change</span><input type="file" accept="image/*"></label>'+
       '<div class="facts">'+
-        factCell("Angle","angle",s.fromAngle?"":(s.angle||[]).join(", "),bi,si)+
-        factCell("Support","support",(s.support||[]).join(", "),bi,si)+
-        factCell("Camera","camera",s.camera||"",bi,si)+
+        factCell("Angle","angle",s.fromAngle?"":(s.angle||[]).join(", "),s.sid)+
+        factCell("Support","support",(s.support||[]).join(", "),s.sid)+
+        factCell("Camera","camera",s.camera||"",s.sid)+
       '</div>';
     return el;
   }
-  function factCell(label,field,val,bi,si){
-    return '<div><div class="lab">'+label+'</div><div class="val"><span contenteditable data-b="'+bi+'" data-s="'+si+'" data-f="'+field+'" data-ph="TBC">'+esc(val)+'</span></div></div>';
+  function factCell(label,field,val,sid){
+    return '<div><div class="lab">'+label+'</div><div class="val"><span'+ceAttr(sid,field)+' data-ph="TBC">'+esc(val)+'</span></div></div>';
   }
 
   function wireFrames(){
@@ -304,32 +313,48 @@ Chef plating the dish, 35mm, handheld, low angle"></textarea>
     });
   }
 
-  // edits
+  // ---- edits (model update + live summary refresh; no full re-render, so taps and frames survive) ----
   document.getElementById("list").addEventListener("focusout",function(e){
     var el=e.target; if(!el.dataset||el.dataset.f===undefined||!el.isContentEditable) return;
     var f=el.dataset.f, val=el.textContent.replace(/\u00a0/g," ").trim();
     if(el.dataset.proj!==undefined){ if(f==="title")data.project.title=val||"Untitled shoot"; else if(f==="event")data.project.event=val; else if(f==="date")data.project.date=val; save(); return; }
-    var b=+el.dataset.b;
-    if(el.dataset.s===undefined){ if(f==="bname")data.blocks[b].name=val; else if(f==="btime")data.blocks[b].time=val; save(); return; }
-    var s=+el.dataset.s, shot=data.blocks[b].shots[s]; if(!shot) return;
-    if(f==="lens"){ var m=val.match(/\d{1,3}/); shot.lens=m?+m[0]:null; }
-    else if(f==="angle"||f==="support"){ shot[f]=val.split(/,|\n/).map(function(x){return x.trim();}).filter(Boolean); }
-    else if(f==="camera"){ shot.camera=(val.toUpperCase()==="TBC")?"":val; }
-    else if(f==="ie"){ shot.ie=val.replace(/[^A-Za-z]/g,"").toUpperCase().slice(0,3); }
-    else if(f==="label"){ shot.label=val; }
-    else { shot[f]=val; }
-    save();
+    if(el.dataset.sid!==undefined){
+      var shot=findShot(el.dataset.sid); if(!shot) return;
+      if(f==="lens"){ var m=val.replace(/mm.*/i,"").match(/\d{1,4}(?:\s*[-–]\s*\d{1,4})?/); shot.lens=m?m[0].replace(/\s+/g,""):""; }
+      else if(f==="angle"){ shot.angle=val.split(/,|\n/).map(function(x){return x.trim();}).filter(Boolean); shot.fromAngle=false; }
+      else if(f==="support"){ shot.support=val.split(/,|\n/).map(function(x){return x.trim();}).filter(Boolean); }
+      else if(f==="camera"){ shot.camera=(val.toUpperCase()==="TBC")?"":val; }
+      else if(f==="ie"){ shot.ie=val.replace(/[^A-Za-z]/g,"").toUpperCase().slice(0,3); }
+      else { shot[f]=val; }
+      save(); updateSummaries(); return;
+    }
+    if(el.dataset.b!==undefined){ var b=+el.dataset.b; if(f==="bname")data.blocks[b].name=val; else if(f==="btime")data.blocks[b].time=val; save(); updateSummaries(); }
   });
 
   document.getElementById("list").addEventListener("click",function(e){
+    var add=e.target.closest(".addshot");
+    if(add){ var bi=+add.dataset.b, blk=data.blocks[bi]; var mx=0; blk.shots.forEach(function(s){var n=parseInt(String(s.label).split(".").pop(),10); if(n>mx)mx=n;});
+      blk.shots.push({sid:"s"+(++data.seq),label:(bi+1)+"."+(mx+1),ie:"",title:"",lens:"",support:[],angle:[],camera:"",time:"",chip:"",fromAngle:false}); save(); render(); return; }
     var d=e.target.closest(".del"); if(!d) return;
-    var b=+d.dataset.b, s=+d.dataset.s; data.blocks[b].shots.splice(s,1);
-    if(!data.blocks[b].shots.length && data.blocks.length>1 && !data.flat) data.blocks.splice(b,1);
+    var sid=d.dataset.sid; idbDel(sid);
+    data.blocks.forEach(function(b){ for(var i=b.shots.length-1;i>=0;i--) if(b.shots[i].sid===sid) b.shots.splice(i,1); });
+    if(!data.flat) data.blocks=data.blocks.filter(function(b,i){ return b.shots.length || data.blocks.length===1; });
     save(); render();
   });
 
+  // ---- build / re-type / reset ----
+  var buildArmed=false, buildT=null;
   document.getElementById("build").addEventListener("click",function(){
     var proj=document.getElementById("proj").value.trim(), text=document.getElementById("input").value;
+    var sameText = data && data.raw!=null && text.trim()===data.raw.trim();
+    if(sameText){ // unchanged rebuild: keep all edits + frames
+      if(proj) data.project.title=proj; save(); showList(); window.scrollTo({top:0,behavior:"smooth"}); return;
+    }
+    if(data && data.blocks && data.blocks.length && !buildArmed){ // changed rebuild over existing work: confirm
+      buildArmed=true; this.textContent="Tap again to rebuild (replaces edits)";
+      buildT=setTimeout(function(){buildArmed=false;document.getElementById("build").textContent="Build my shot list";},3500); return;
+    }
+    clearTimeout(buildT); buildArmed=false; this.textContent="Build my shot list";
     var parsed=parse(proj,text);
     if(!parsed.blocks.some(function(b){return b.shots.length;})){ var ta=document.getElementById("input"); ta.style.borderColor="var(--accent)"; setTimeout(function(){ta.style.borderColor="";},1500); return; }
     parsed.raw=text; data=parsed; idbClear(); save(); showList(); window.scrollTo({top:0,behavior:"smooth"});
@@ -339,15 +364,15 @@ Chef plating the dish, 35mm, handheld, low angle"></textarea>
     document.getElementById("input").value=
 "# Exterior / 8am to 9am\n1.1 EXT wide establishing of the storefront, 24mm, tripod\n1.2 EXT owner unlocking the door, 50mm, handheld, medium | note: catch the morning light\n\n# Kitchen / 9am to 10:30\n2.1 INT chef plating the dish, 35mm, handheld, low angle\n2.2 INT extreme close up on hands garnishing, 100mm, hi-hat | note: focus on the steam\n\n# Interview / 10:30 to 11:30\n3.1 INT owner interview, 50mm, tripod, medium | note: eyeline just off camera";
   });
-  document.getElementById("edit").addEventListener("click",function(){ document.getElementById("list").style.display="none"; document.getElementById("panel").style.display="block"; document.getElementById("proj").value=(data&&data.project.title!=="Untitled shoot")?data.project.title:""; document.getElementById("input").value=(data&&data.raw)||""; });
+  document.getElementById("edit").addEventListener("click",function(){ document.getElementById("list").style.display="none"; document.getElementById("panel").style.display="block"; document.getElementById("proj").value=(data&&data.project.title!=="Untitled shoot")?data.project.title:""; document.getElementById("input").value=(data&&data.raw)||""; window.scrollTo({top:0}); });
   document.getElementById("print").addEventListener("click",function(){window.print();});
   var armed=false,t=null;
-  document.getElementById("reset").addEventListener("click",function(){var b=this;if(!armed){armed=true;b.textContent="Tap again to clear";b.style.color="var(--accent)";b.style.borderColor="var(--accent)";t=setTimeout(function(){armed=false;b.textContent="Reset";b.style.color="";b.style.borderColor="";},2500);return;}clearTimeout(t);armed=false;b.textContent="Reset";b.style.color="";b.style.borderColor="";data=null;idbClear();try{localStorage.removeItem(LS);}catch(e){}document.getElementById("list").style.display="none";document.getElementById("panel").style.display="block";});
+  document.getElementById("reset").addEventListener("click",function(){var b=this;if(!armed){armed=true;b.textContent="Tap again to clear";b.style.color="var(--accent)";b.style.borderColor="var(--accent)";t=setTimeout(function(){armed=false;b.textContent="Reset";b.style.color="";b.style.borderColor="";},2500);return;}clearTimeout(t);armed=false;b.textContent="Reset";b.style.color="";b.style.borderColor="";data=null;idbClear();try{localStorage.removeItem(LS);}catch(e){}document.getElementById("proj").value="";document.getElementById("input").value="";document.getElementById("list").style.display="none";document.getElementById("panel").style.display="block";window.scrollTo({top:0});});
 
   function showList(){ document.getElementById("panel").style.display="none"; document.getElementById("list").style.display="block"; render(); }
 
   data=load();
-  if(data&&data.blocks&&data.blocks.length){ showList(); } else { data=null; }
+  if(data&&data.blocks&&data.blocks.length){ if(data.seq==null){data.seq=0;data.blocks.forEach(function(b){b.shots.forEach(function(s){if(!s.sid)s.sid="s"+(++data.seq);});});} showList(); } else { data=null; }
 })();
 </script>
 </body>
