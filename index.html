@@ -62,7 +62,7 @@
   .bl-head .lft{min-width:0}
   .bl-head .tm{font-size:19px;color:var(--accent2)}
   .bl-head .nm{font-weight:800;font-size:32px;line-height:.98;text-transform:uppercase;letter-spacing:-.03em;margin-top:2px;overflow-wrap:anywhere}
-  .bl-head .rt{text-align:right;font-size:12px;line-height:1.6;flex:0 0 auto;min-width:96px}
+  .bl-head .rt{text-align:right;font-size:12px;line-height:1.6;flex:0 0 auto;min-width:96px;max-width:150px}
   .bl-head .cnt{font-weight:700} .bl-head .ln{color:var(--muted);overflow-wrap:anywhere}
   .bl-head .up{color:var(--accent);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:11px}
   .flathead{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--rule);margin-top:30px;padding-top:10px}
@@ -77,7 +77,7 @@
   .shot .ttl .ie{color:var(--ink);font-weight:800;margin-right:5px}
   .chip{display:inline-block;margin-top:12px;background:var(--chip);color:var(--accent2);font-weight:700;font-size:13px;padding:7px 14px;border-radius:30px}
   .chip[data-ph]:empty{background:none;border:1px dashed var(--rule)}
-  .lens{text-align:right;flex:0 0 auto}
+  .lens{text-align:right;flex:0 0 auto;min-width:0}
   .lens .kit{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;padding-right:30px}
   .lens .mm{font-weight:800;font-size:54px;line-height:.9;color:var(--accent);letter-spacing:-.03em;white-space:nowrap}
   .lens .mm.tbc{color:var(--muted)}
@@ -104,6 +104,16 @@
   footer{margin-top:46px;padding-top:20px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--muted)}
   footer a{color:var(--accent);font-weight:700}
   @media(max-width:480px){ .facts{grid-template-columns:1fr} .lens .mm{font-size:46px} }
+  @media(max-width:440px){
+    .bl-head{flex-wrap:wrap}
+    .bl-head .lft{flex:1 1 100%}
+    .bl-head .rt{max-width:none;min-width:0;text-align:left;margin-top:8px;flex:1 1 100%;display:flex;gap:16px;flex-wrap:wrap;align-items:baseline}
+    .bl-head .rt .ln{flex:1 1 100%}
+    .sl-head{flex-wrap:wrap}
+    .sl-head .rt{text-align:left;min-width:0}
+    .run-row{grid-template-columns:auto minmax(0,1fr);gap:8px}
+    .run-row .ids{grid-column:1 / -1;text-align:left}
+  }
   @media print{ .brand,textarea,.hint,.fieldrow,.row,.toolbar,.frame .add,.linkbtn,.del,.addshot,.editnote{display:none!important} body{padding:0} .frame.empty{display:none} [contenteditable]:hover{box-shadow:none} }
 </style>
 </head>
@@ -149,24 +159,46 @@ Chef plating the dish, 35mm, handheld, low angle"></textarea>
 (function(){
   "use strict";
   var LS="mv2shotlist.v3"; var data=null;
+  var TABID=Math.random().toString(36).slice(2)+Date.now().toString(36);
+  var reloading=false, pendingReload=null;
   var SUPPORT=["handheld","tripod","sticks","hi-hat","hihat","high hat","gimbal","slider","dolly","crane","jib","drone","steadicam","monopod","shoulder mount","shoulder","overhead rig","overhead"];
   var SIZE=[["extreme close up","Extreme close up"],["ecu","Extreme close up"],["close up","Close up"],["close-up","Close up"],["cu","Close up"],["wide angle","Wide angle"],["establishing","Establishing"],["wide","Wide"],["ws","Wide"],["medium","Medium"],["ms","Medium"],["close","Close"],["two shot","Two shot"],["ots","Over the shoulder"],["over the shoulder","Over the shoulder"],["insert","Insert"],["macro","Macro"]];
   var ANGLE=[["low angle","Low angle"],["high angle","High angle"],["eye level","Eye level"],["overhead","Overhead"],["dutch","Dutch"],["top down","Top down"],["birds eye","Birds eye"],["worms eye","Worms eye"]];
   // Camera bodies. "RED" only when followed by a model, so "Red dress" is never a camera.
   var CAMERA=/\b(URSA(?:\s?Mini(?:\s?Pro)?)?(?:\s?12K)?|Komodo(?:-X)?|Pyxis(?:\s?6K)?|FX3|FX6|FX9|FX30|A7[SIV]+|R5C?|R6|C70|C300|C500|Alexa(?:\s?Mini)?|RED\s+(?:Komodo|Raptor|V-?Raptor|Helium|Monstro|Gemini|Epic|Weapon)|BMPCC|GH[56]|S1H?|Z[689]|Venice)\b/i;
-  var TIME_RANGE=/\b(\d{1,2}(?::\d{2})?\s*(?:am|pm)\s*(?:to|till|until|[-–—])\s*\d{1,2}(?::\d{2})?\s*(?:am|pm)?|\d{1,2}:\d{2}\s*(?:to|till|until|[-–—])\s*\d{1,2}:\d{2})\b/i;
-  var TIME_ONE=/\b(\d{1,2}:\d{2}\s*(?:am|pm)?|\d{1,2}\s*(?:am|pm))\b/i;
 
-  function save(){ try{localStorage.setItem(LS,JSON.stringify(data));}catch(e){} }
+  function save(){
+    try{
+      if(!data){ localStorage.setItem(LS,"null"); return; }
+      var cur=null; try{cur=JSON.parse(localStorage.getItem(LS)||"null");}catch(_){cur=null;}
+      // Another tab advanced the list: adopt it instead of clobbering with stale state.
+      if(cur && cur.blocks && cur.rev && data.rev && cur.rev>data.rev && cur.tab!==TABID){
+        reloading=true; data=cur;
+        if(document.getElementById("list").style.display!=="none") render();
+        reloading=false; return;
+      }
+      data.rev=(data.rev||0)+1; data.tab=TABID;
+      localStorage.setItem(LS,JSON.stringify(data));
+    }catch(e){}
+  }
   function load(){ try{return JSON.parse(localStorage.getItem(LS));}catch(e){return null;} }
+  function uid(){ return "s"+Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
   function esc(s){var d=document.createElement("div");d.textContent=(s==null?"":s);return d.innerHTML;}
   function cap(s){s=(s||"").trim();return s?s.charAt(0).toUpperCase()+s.slice(1):"";}
   function today(){return new Date().toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"}).toUpperCase();}
   function normTime(t){return t.trim().replace(/\s*(?:to|till|until)\s*/i,"-").replace(/\s*[-–—]\s*/g,"–").replace(/\s+/g,"");}
+  function grabTime(str){
+    // Range: either end may carry am/pm; require a real time signal (colon or am/pm) so a plain number range is never a time.
+    var m=str.match(/(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)\s*(?:to|till|until|–|—|-)\s*(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)/i);
+    if(m && /(?::\d{2}|am|pm)/i.test(m[0])) return {raw:m[0],val:normTime(m[0])};
+    var one=str.match(/\b(\d{1,2}:\d{2}\s*(?:am|pm)?|\d{1,2}\s*(?:am|pm))\b/i);
+    if(one) return {raw:one[1],val:normTime(one[1])};
+    return null;
+  }
   function lensList(b){var out=[];b.shots.forEach(function(s){if(s.lens&&out.indexOf(s.lens)<0)out.push(s.lens);});out.sort(function(a,c){return (parseInt(a,10)||0)-(parseInt(c,10)||0);});return out;}
   function findShot(sid){for(var i=0;i<data.blocks.length;i++){var sh=data.blocks[i].shots;for(var j=0;j<sh.length;j++)if(sh[j].sid===sid)return sh[j];}return null;}
 
-  // ---- frame store (IndexedDB), keyed by stable sid ----
+  // ---- frame store (IndexedDB), keyed by globally-unique sid ----
   function idb(){return new Promise(function(res,rej){var r=indexedDB.open("mv2shotframes",1);r.onupgradeneeded=function(){r.result.createObjectStore("f");};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
   function idbSet(k,v){return idb().then(function(db){return new Promise(function(res,rej){var tx=db.transaction("f","readwrite");tx.objectStore("f").put(v,k);tx.oncomplete=function(){res();};tx.onerror=function(){rej(tx.error);};});}).catch(function(){});}
   function idbGet(k){return idb().then(function(db){return new Promise(function(res){var rq=db.transaction("f","readonly").objectStore("f").get(k);rq.onsuccess=function(){res(rq.result);};rq.onerror=function(){res(null);};});}).catch(function(){return null;});}
@@ -175,51 +207,82 @@ Chef plating the dish, 35mm, handheld, low angle"></textarea>
   function applyFrame(fr,url){fr.style.backgroundImage="url("+url+")";fr.classList.remove("empty");fr.classList.add("filled");}
   function handleFile(file,key,fr){var img=new Image();img.onload=function(){var tw=1280,th=720,c=document.createElement("canvas");c.width=tw;c.height=th;var x=c.getContext("2d");var ar=img.width/img.height,tar=tw/th,sw,sh,sx,sy;if(ar>tar){sh=img.height;sw=sh*tar;sx=(img.width-sw)/2;sy=0;}else{sw=img.width;sh=sw/tar;sx=0;sy=(img.height-sh)/2;}x.drawImage(img,sx,sy,sw,sh,0,0,tw,th);var url=c.toDataURL("image/jpeg",0.82);applyFrame(fr,url);idbSet(key,url);URL.revokeObjectURL(img.src);};img.onerror=function(){URL.revokeObjectURL(img.src);};img.src=URL.createObjectURL(file);}
 
+  // Carry reference frames from an old list to a rebuilt one. A frame moves only when BOTH the
+  // shot number AND the title match (same shot), so a different shot that happens to reuse a number
+  // never inherits a stale frame. Every old frame is cleared afterward (its sid is now dead).
+  function fkey(s){ return String(s.label||"").toLowerCase().trim()+"|"+String(s.title||"").toLowerCase().trim(); }
+  function migrateFrames(oldData,newData){
+    var oldShots=[]; if(oldData&&oldData.blocks) oldData.blocks.forEach(function(b){b.shots.forEach(function(s){oldShots.push(s);});});
+    if(!oldShots.length) return idbClear(); // fresh build: wipe any orphan frames
+    var byKey={}; oldShots.forEach(function(s){ var k=fkey(s); if(!(k in byKey)) byKey[k]=s.sid; });
+    var copies=[];
+    newData.blocks.forEach(function(b){ b.shots.forEach(function(ns){
+      var oldSid=byKey[fkey(ns)];
+      if(oldSid){ (function(os,nn){copies.push(idbGet(os).then(function(url){if(url)return idbSet(nn,url);}));})(oldSid,ns.sid); }
+    }); });
+    return Promise.all(copies).then(function(){ return Promise.all(oldShots.map(function(s){return idbDel(s.sid);})); });
+  }
+
   // ---- parsing ----
   function parseShot(line){
-    var s={sid:"",label:"",ie:"",title:"",lens:"",support:[],angle:[],camera:"",time:"",chip:"",fromAngle:false};
+    var s={sid:"",label:"",ie:"",title:"",lens:"",ap:"",support:[],angle:[],camera:"",time:"",chip:"",fromAngle:false};
     var work=" "+line+" ";
     var nt=work.match(/\bnote:\s*([^|]+)/i); if(nt){ s.chip=nt[1].trim(); work=work.replace(nt[0]," "); }
     // LENS first (handles 24-70mm and 1000mm; also keeps a focal range from being read as a time)
     var ln=work.match(/(\d{1,4}(?:\s*[-–]\s*\d{1,4})?)\s*(?:mm|millimet(?:er|re)s?)\b/i);
     if(ln){ s.lens=ln[1].replace(/\s+/g,""); work=work.replace(ln[0]," "); }
-    // TIME (requires am/pm or a colon so a focal range is never a time)
-    var tr=work.match(TIME_RANGE)||work.match(TIME_ONE); if(tr){ s.time=normTime(tr[1]); work=work.replace(tr[1]," "); }
-    // LABEL: "Shot 1.1" / "Scene 4", else a leading dotted number, else any standalone dotted number
+    // APERTURE (f/2.8, f2.8, ƒ/2.8, T2.8) — pull it out so its dotted number is never read as a shot number
+    var ap=work.match(/(^|[\s|,(])(f\/?\s?\d{1,2}(?:\.\d+)?|ƒ\/?\s?\d{1,2}(?:\.\d+)?|t\/\s?\d{1,2}(?:\.\d+)?)(?=$|[\s|,.)])/i);
+    if(ap){ var a=ap[2].replace(/\s+/g,""); if(/^f/i.test(a)){a="f/"+a.replace(/^f\/?/i,"");} else if(/^ƒ/i.test(a)){a="f/"+a.replace(/^ƒ\/?/i,"");} else if(/^t/i.test(a)){a="T/"+a.replace(/^t\/?/i,"");} s.ap=a; work=work.replace(ap[2]," "); }
+    // TIME (requires a colon or am/pm so a focal range or bare number is never a time)
+    var tg=grabTime(work); if(tg){ s.time=tg.val; work=work.replace(tg.raw," "); }
+    // LABEL: "Shot 1.1" / "Scene 4", else a dotted number in any position (letter suffix ok: 4.13A)
     var kw=work.match(/\b(shots?|scene|setup)\s*#?\s*(\d+(?:\.\d+)?[a-z]?)\b/i);
     if(kw){ s.label=/scene/i.test(kw[1])?("Scene "+kw[2]):kw[2]; work=work.replace(kw[0]," "); }
-    else { var ld=work.match(/^\s*(\d+\.\d+[a-z]?)\b/)||work.match(/\b(\d+\.\d+)\b/); if(ld){ s.label=ld[1]; work=work.replace(ld[0]," "); } }
+    else { var ld=work.match(/^\s*(\d+\.\d+[a-z]?)(?=\s|$|[|,:])/i)||work.match(/(?:^|\s)(\d+\.\d+[a-z]?)(?=\s|$|[|,:])/i); if(ld){ s.label=ld[1]; work=work.replace(ld[0]," "); } }
     var ie=work.match(/\b(ext(?:erior)?|int(?:erior)?)\b\.?/i); if(ie){ s.ie=/^int/i.test(ie[1])?"INT":"EXT"; work=work.replace(ie[0]," "); }
     var cam=work.match(CAMERA); if(cam){ s.camera=cam[0]; work=work.replace(cam[0]," "); }
     SUPPORT.forEach(function(sp){var re=new RegExp("\\b"+sp.replace(/[-\s]/g,"[-\\s]?")+"\\b","i");if(re.test(work)){s.support.push(cap(sp.replace(/[-\s]+/g," ")));work=work.replace(re," ");}});
-    SIZE.concat(ANGLE).forEach(function(a){var re=new RegExp("\\b"+a[0].replace(/[-\s]/g,"[-\\s]?")+"\\b","i");if(re.test(work)){if(!s.angle.some(function(x){return x.toLowerCase()===a[1].toLowerCase();}))s.angle.push(a[1]);work=work.replace(re," ");}});
+    SIZE.concat(ANGLE).forEach(function(aa){var re=new RegExp("\\b"+aa[0].replace(/[-\s]/g,"[-\\s]?")+"\\b","i");if(re.test(work)){if(!s.angle.some(function(x){return x.toLowerCase()===aa[1].toLowerCase();}))s.angle.push(aa[1]);work=work.replace(re," ");}});
     var prose=work.replace(/[|:.]/g," ").replace(/\s*,\s*/g," ").replace(/\s{2,}/g," ").replace(/^[-–—\s]+|[-–—\s]+$/g,"").trim();
     prose=prose.replace(/^of\s+(the\s+)?/i,"");
-    s.title = prose || s.angle.join(", ") || "(shot)";
-    s.fromAngle = !prose && !!s.angle.length;
+    var base = prose || s.angle.join(", ") || "";
+    if(s.ap) base = base ? base+" · "+s.ap : s.ap;
+    s.title = base || "(shot)";
+    s.fromAngle = !prose && !s.ap && !!s.angle.length;
     return s;
   }
 
   function parse(proj,text){
-    var blocks=[], cur=null, hasHeaders=false, seq=0;
+    var blocks=[], cur=null, hasHeaders=false;
     text.split(/\n/).forEach(function(raw){
       var line=raw.trim(); if(!line) return;
       var h=line.match(/^#\s*(.+)$/);
       var isHdr = !!h || (!/\|/.test(line) && !/\d{1,4}\s*mm\b/i.test(line) && !/\bnote:/i.test(line) && (/^\s*(day|block|act|part|location)\b/i.test(line) || /:\s*$/.test(line)));
       if(isHdr){ hasHeaders=true; var nm=h?h[1]:line.replace(/:\s*$/,""), time="";
-        var tr=nm.match(TIME_RANGE)||nm.match(TIME_ONE); if(tr){ time=normTime(tr[1]); nm=nm.replace(tr[1],""); }
+        var tg=grabTime(nm); if(tg){ time=tg.val; nm=nm.replace(tg.raw,""); }
         nm=nm.replace(/[\/|,:]\s*$/,"").replace(/^\s*[\/|,:]/,"").trim();
         cur={name:nm||"Block",time:time,shots:[]}; blocks.push(cur); return;
       }
       if(!cur){ cur={name:"",time:"",shots:[]}; blocks.push(cur); }
       cur.shots.push(parseShot(line));
     });
-    blocks.forEach(function(b,i){ b.shots.forEach(function(s,j){ s.sid="s"+(++seq); if(!s.label) s.label=(i+1)+"."+(j+1); }); });
-    return {project:{title:proj||"Untitled shoot",event:"SHOT LIST",date:today()},blocks:blocks,flat:!hasHeaders,seq:seq};
+    // Assign sids + fill missing shot numbers without duplicating explicit ones.
+    blocks.forEach(function(b,i){
+      var major=i+1, maxMinor=0, usedL={};
+      b.shots.forEach(function(s){ if(s.label){ usedL[s.label]=1; var p=String(s.label).split("."); if(p.length>1 && parseInt(p[0],10)===major){ var mn=parseInt(p[1],10); if(mn>maxMinor)maxMinor=mn; } } });
+      var next=maxMinor+1;
+      b.shots.forEach(function(s){ s.sid=uid(); if(!s.label){ var lab; do{ lab=major+"."+next; next++; }while(usedL[lab]); usedL[lab]=1; s.label=lab; } });
+    });
+    return {project:{title:proj||"Untitled shoot",event:"SHOT LIST",date:today()},blocks:blocks,flat:!hasHeaders};
   }
 
   // ---- rendering ----
   function ceAttr(sid,f){ return ' contenteditable data-sid="'+sid+'" data-f="'+f+'"'; }
+  function mmMarkup(s){
+    return s.lens ? ('<span class="mm"><span'+ceAttr(s.sid,"lens")+'>'+esc(s.lens)+'</span><small>mm</small></span>')
+                  : ('<span class="mm tbc"><span'+ceAttr(s.sid,"lens")+' data-ph="TBC"></span></span>');
+  }
 
   function renderRun(){
     var run=document.getElementById("run"); run.innerHTML='<div class="ey">Run of day · tap to jump</div>';
@@ -279,8 +342,6 @@ Chef plating the dish, 35mm, handheld, low angle"></textarea>
 
   function shotEl(bi,s){
     var el=document.createElement("div"); el.className="shot"; el.id="sh-"+s.sid;
-    var mm = s.lens ? ('<span class="mm">'+'<span'+ceAttr(s.sid,"lens")+'>'+esc(s.lens)+'</span><small>mm</small></span>')
-                    : ('<span class="mm tbc"><span'+ceAttr(s.sid,"lens")+' data-ph="TBC"></span></span>');
     el.innerHTML=
       '<button class="del" data-sid="'+s.sid+'" title="Delete shot">✕</button>'+
       '<div class="shot-top"><div class="lft">'+
@@ -289,10 +350,10 @@ Chef plating the dish, 35mm, handheld, low angle"></textarea>
         '<div class="ttl"><span class="ie"'+ceAttr(s.sid,"ie")+' data-ph="INT/EXT">'+(s.ie?esc(s.ie)+".":"")+'</span> '+
           '<span'+ceAttr(s.sid,"title")+' data-ph="shot title">'+esc(s.title==="(shot)"?"":s.title)+'</span></div>'+
         '<span class="chip"'+ceAttr(s.sid,"chip")+' data-ph="+ note">'+esc(s.chip)+'</span>'+
-      '</div><div class="lens"><div class="kit">Lens</div>'+mm+'</div></div>'+
+      '</div><div class="lens"><div class="kit">Lens</div>'+mmMarkup(s)+'</div></div>'+
       '<label class="frame empty" data-k="'+s.sid+'"><span class="ph">'+esc(s.label)+'</span><span class="cue">Drop or tap to add a frame</span><span class="add">Change</span><input type="file" accept="image/*"></label>'+
       '<div class="facts">'+
-        factCell("Angle","angle",s.fromAngle?"":(s.angle||[]).join(", "),s.sid)+
+        (s.fromAngle?"":factCell("Angle","angle",(s.angle||[]).join(", "),s.sid))+
         factCell("Support","support",(s.support||[]).join(", "),s.sid)+
         factCell("Camera","camera",s.camera||"",s.sid)+
       '</div>';
@@ -315,16 +376,23 @@ Chef plating the dish, 35mm, handheld, low angle"></textarea>
 
   // ---- edits (model update + live summary refresh; no full re-render, so taps and frames survive) ----
   document.getElementById("list").addEventListener("focusout",function(e){
+    if(reloading) return;
     var el=e.target; if(!el.dataset||el.dataset.f===undefined||!el.isContentEditable) return;
+    // If another tab advanced the list while we were editing, drop this stale edit and adopt the latest.
+    if(pendingReload){ var c=pendingReload; pendingReload=null; reloading=true; data=c; render(); reloading=false; return; }
     var f=el.dataset.f, val=el.textContent.replace(/\u00a0/g," ").trim();
     if(el.dataset.proj!==undefined){ if(f==="title")data.project.title=val||"Untitled shoot"; else if(f==="event")data.project.event=val; else if(f==="date")data.project.date=val; save(); return; }
     if(el.dataset.sid!==undefined){
       var shot=findShot(el.dataset.sid); if(!shot) return;
-      if(f==="lens"){ var m=val.replace(/mm.*/i,"").match(/\d{1,4}(?:\s*[-–]\s*\d{1,4})?/); shot.lens=m?m[0].replace(/\s+/g,""):""; }
+      if(f==="lens"){ var m=val.replace(/mm.*/i,"").match(/\d{1,4}(?:\s*[-–]\s*\d{1,4})?/); shot.lens=m?m[0].replace(/\s+/g,""):"";
+        // re-render just this shot's lens cell so it reads "85mm" / "TBC" cleanly, no focus loss elsewhere
+        var host=document.getElementById("sh-"+shot.sid); if(host){ var box=host.querySelector(".lens"); if(box) box.innerHTML='<div class="kit">Lens</div>'+mmMarkup(shot); }
+      }
       else if(f==="angle"){ shot.angle=val.split(/,|\n/).map(function(x){return x.trim();}).filter(Boolean); shot.fromAngle=false; }
       else if(f==="support"){ shot.support=val.split(/,|\n/).map(function(x){return x.trim();}).filter(Boolean); }
       else if(f==="camera"){ shot.camera=(val.toUpperCase()==="TBC")?"":val; }
       else if(f==="ie"){ shot.ie=val.replace(/[^A-Za-z]/g,"").toUpperCase().slice(0,3); }
+      else if(f==="label"){ shot.label=val; var ph=document.querySelector('#sh-'+shot.sid+' .frame .ph'); if(ph) ph.textContent=val; }
       else { shot[f]=val; }
       save(); updateSummaries(); return;
     }
@@ -333,8 +401,11 @@ Chef plating the dish, 35mm, handheld, low angle"></textarea>
 
   document.getElementById("list").addEventListener("click",function(e){
     var add=e.target.closest(".addshot");
-    if(add){ var bi=+add.dataset.b, blk=data.blocks[bi]; var mx=0; blk.shots.forEach(function(s){var n=parseInt(String(s.label).split(".").pop(),10); if(n>mx)mx=n;});
-      blk.shots.push({sid:"s"+(++data.seq),label:(bi+1)+"."+(mx+1),ie:"",title:"",lens:"",support:[],angle:[],camera:"",time:"",chip:"",fromAngle:false}); save(); render(); return; }
+    if(add){ var bi=+add.dataset.b, blk=data.blocks[bi];
+      var major=null, mx=0;
+      blk.shots.forEach(function(s){ var p=String(s.label).split("."); if(p.length>1){ var mj=parseInt(p[0],10); if(major==null)major=mj; if(mj===major){ var mn=parseInt(p[1],10); if(mn>mx)mx=mn; } } });
+      if(major==null) major=bi+1;
+      blk.shots.push({sid:uid(),label:major+"."+(mx+1),ie:"",title:"",lens:"",support:[],angle:[],camera:"",time:"",chip:"",fromAngle:false}); save(); render(); return; }
     var d=e.target.closest(".del"); if(!d) return;
     var sid=d.dataset.sid; idbDel(sid);
     data.blocks.forEach(function(b){ for(var i=b.shots.length-1;i>=0;i--) if(b.shots[i].sid===sid) b.shots.splice(i,1); });
@@ -345,19 +416,22 @@ Chef plating the dish, 35mm, handheld, low angle"></textarea>
   // ---- build / re-type / reset ----
   var buildArmed=false, buildT=null;
   document.getElementById("build").addEventListener("click",function(){
+    var self=this;
     var proj=document.getElementById("proj").value.trim(), text=document.getElementById("input").value;
     var sameText = data && data.raw!=null && text.trim()===data.raw.trim();
     if(sameText){ // unchanged rebuild: keep all edits + frames
       if(proj) data.project.title=proj; save(); showList(); window.scrollTo({top:0,behavior:"smooth"}); return;
     }
     if(data && data.blocks && data.blocks.length && !buildArmed){ // changed rebuild over existing work: confirm
-      buildArmed=true; this.textContent="Tap again to rebuild (replaces edits)";
-      buildT=setTimeout(function(){buildArmed=false;document.getElementById("build").textContent="Build my shot list";},3500); return;
+      buildArmed=true; self.textContent="Tap again to rebuild (keeps frames on matching shots)";
+      buildT=setTimeout(function(){buildArmed=false;self.textContent="Build my shot list";},3500); return;
     }
-    clearTimeout(buildT); buildArmed=false; this.textContent="Build my shot list";
+    clearTimeout(buildT); buildArmed=false; self.textContent="Build my shot list";
     var parsed=parse(proj,text);
     if(!parsed.blocks.some(function(b){return b.shots.length;})){ var ta=document.getElementById("input"); ta.style.borderColor="var(--accent)"; setTimeout(function(){ta.style.borderColor="";},1500); return; }
-    parsed.raw=text; data=parsed; idbClear(); save(); showList(); window.scrollTo({top:0,behavior:"smooth"});
+    parsed.raw=text; parsed.rev=(data&&data.rev)||0;
+    var old=data;
+    migrateFrames(old,parsed).then(function(){ data=parsed; save(); showList(); window.scrollTo({top:0,behavior:"smooth"}); });
   });
   document.getElementById("example").addEventListener("click",function(){
     document.getElementById("proj").value="Canteen";
@@ -371,8 +445,20 @@ Chef plating the dish, 35mm, handheld, low angle"></textarea>
 
   function showList(){ document.getElementById("panel").style.display="none"; document.getElementById("list").style.display="block"; render(); }
 
+  // ---- cross-tab sync: never let a stale tab silently overwrite a newer list ----
+  window.addEventListener("storage",function(e){
+    if(e.key!==LS) return;
+    var cur=null; try{cur=JSON.parse(e.newValue||"null");}catch(_){cur=null;}
+    if(!cur||!cur.blocks){ return; }
+    if(data && data.rev && cur.rev && cur.rev<=data.rev) return;
+    if(document.getElementById("list").style.display==="none"){ data=cur; return; }
+    var ae=document.activeElement;
+    if(ae && ae.isContentEditable){ pendingReload=cur; return; } // defer until the live edit ends
+    reloading=true; data=cur; render(); reloading=false;
+  });
+
   data=load();
-  if(data&&data.blocks&&data.blocks.length){ if(data.seq==null){data.seq=0;data.blocks.forEach(function(b){b.shots.forEach(function(s){if(!s.sid)s.sid="s"+(++data.seq);});});} showList(); } else { data=null; }
+  if(data&&data.blocks&&data.blocks.length){ data.blocks.forEach(function(b){b.shots.forEach(function(s){if(!s.sid)s.sid=uid();});}); showList(); } else { data=null; }
 })();
 </script>
 </body>
